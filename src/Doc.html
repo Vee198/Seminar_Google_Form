@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 14mm 14mm 12mm 14mm; }
+  body { font-family: 'Sarabun', 'Tahoma', 'Arial', sans-serif; font-size: 11pt; color: <?= d.T.TEXT ?>; margin: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  td, th { vertical-align: top; }
+  .muted { color: <?= d.T.MUTED ?>; }
+  .small { font-size: 9pt; }
+  .band { background: <?= d.T.NAVY ?>; color: #fff; }
+  .band td { padding: 14px 16px; }
+  .title { font-size: 20pt; font-weight: bold; }
+  .titleEn { font-size: 10pt; letter-spacing: 2px; color: #BFD6F6; }
+  .pill { display: inline-block; background: <?= d.T.GOLD ?>; color: <?= d.T.NAVY ?>; padding: 3px 10px; border-radius: 10px; font-size: 9pt; font-weight: bold; }
+  .box { border: 1px solid <?= d.T.BORDER ?>; padding: 10px 12px; }
+  .label { font-size: 9pt; color: <?= d.T.MUTED ?>; }
+  .items th { background: <?= d.T.LIGHT ?>; color: <?= d.T.NAVY ?>; font-size: 10pt; padding: 8px; border-bottom: 2px solid <?= d.T.PRIMARY ?>; text-align: left; }
+  .items td { padding: 10px 8px; border-bottom: 1px solid <?= d.T.BORDER ?>; }
+  .num { text-align: right; white-space: nowrap; }
+  .sum td { padding: 5px 8px; }
+  .grand td { background: <?= d.T.NAVY ?>; color: #fff; font-weight: bold; font-size: 12pt; padding: 8px; }
+  .pay { background: <?= d.T.LIGHT ?>; border: 1px solid <?= d.T.BORDER ?>; }
+  .paid { color: <?= d.T.SUCCESS ?>; border: 2px solid <?= d.T.SUCCESS ?>; padding: 4px 12px; font-weight: bold; font-size: 13pt; display: inline-block; }
+  .sign td { padding-top: 34px; text-align: center; font-size: 10pt; }
+  .line { border-top: 1px dotted <?= d.T.MUTED ?>; width: 75%; margin: 0 auto 4px auto; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<table class="band">
+  <tr>
+    <td style="width:62%">
+      <div style="font-size:13pt;font-weight:bold;"><?= d.S.NAME ?></div>
+      <div class="small" style="color:#D8E6FA;"><?= d.S.ADDRESS ?></div>
+      <div class="small" style="color:#D8E6FA;">เลขประจำตัวผู้เสียภาษี <?= d.S.TAX_ID ?> (<?= d.S.BRANCH ?>) · โทร <?= d.S.PHONE ?></div>
+    </td>
+    <td style="text-align:right">
+      <div class="title"><?= d.title ?></div>
+      <div class="titleEn"><?= d.titleEn ?></div>
+      <? if (d.copyLabel) { ?><div style="margin-top:6px"><span class="pill"><?= d.copyLabel ?></span></div><? } ?>
+    </td>
+  </tr>
+</table>
+<div style="height:4px;background:<?= d.T.GOLD ?>"></div>
+
+<!-- Buyer / Doc info -->
+<table style="margin-top:14px">
+  <tr>
+    <td style="width:62%;padding-right:10px">
+      <div class="box">
+        <div class="label">ผู้ซื้อ / ลูกค้า</div>
+        <div style="font-weight:bold;font-size:12pt"><?= d.buyerName ?></div>
+        <div><?= d.buyerAddr ?></div>
+        <div class="small">เลขประจำตัวผู้เสียภาษี <?= d.buyerTaxId ?><? if (d.buyerBranch) { ?> · <?= d.buyerBranch ?><? } ?></div>
+      </div>
+    </td>
+    <td>
+      <div class="box">
+        <table>
+          <tr><td class="label">เลขที่</td><td class="num"><b><?= d.docNo ?></b></td></tr>
+          <tr><td class="label">วันที่</td><td class="num"><?= d.docDate ?></td></tr>
+          <tr><td class="label"><?= d.refLabel ?></td><td class="num"><?= d.refNo ?></td></tr>
+          <? if (!d.isReceipt) { ?>
+          <tr><td class="label">ครบกำหนดชำระ</td><td class="num" style="color:<?= d.T.ACCENT ?>"><b><?= d.dueDate ?></b></td></tr>
+          <? } ?>
+        </table>
+      </div>
+    </td>
+  </tr>
+</table>
+
+<!-- Items -->
+<table class="items" style="margin-top:16px">
+  <tr>
+    <th style="width:6%">#</th>
+    <th>รายการ</th>
+    <th class="num" style="width:10%">จำนวน</th>
+    <th class="num" style="width:18%">ราคา/หน่วย</th>
+    <th class="num" style="width:18%">จำนวนเงิน</th>
+  </tr>
+  <tr>
+    <td>1</td>
+    <td>
+      <b>ค่าลงทะเบียนอบรม</b> — <?= d.E.TITLE ?><br>
+      <span class="small muted"><?= d.E.DATE_TEXT ?> · <?= d.E.VENUE ?></span><br>
+      <span class="small muted">ผู้เข้าอบรม: <?= d.attendee ?> (<?= d.regNo ?>)</span>
+    </td>
+    <td class="num">1</td>
+    <td class="num"><?= d.base ?></td>
+    <td class="num"><?= d.base ?></td>
+  </tr>
+</table>
+
+<!-- Totals -->
+<table style="margin-top:6px">
+  <tr>
+    <td style="width:55%;padding-right:12px">
+      <div class="small muted" style="margin-top:6px">จำนวนเงินรวมทั้งสิ้น (ตัวอักษร)</div>
+      <div style="background:<?= d.T.LIGHT ?>;padding:8px 10px;font-weight:bold;color:<?= d.T.NAVY ?>">(<?= d.totalText ?>)</div>
+      <? if (d.isReceipt) { ?>
+        <div style="margin-top:14px"><span class="paid">✓ ชำระเงินแล้ว</span></div>
+        <div class="small muted" style="margin-top:6px">ชำระโดย: โอนเงิน / PromptPay · วันที่ชำระ <?= d.paidAt ?></div>
+      <? } ?>
+    </td>
+    <td>
+      <table class="sum">
+        <tr><td>มูลค่าสินค้า/บริการ</td><td class="num"><?= d.base ?></td></tr>
+        <tr><td>ภาษีมูลค่าเพิ่ม <?= d.vatPct ?>%</td><td class="num"><?= d.vat ?></td></tr>
+        <tr class="grand"><td>รวมทั้งสิ้น (บาท)</td><td class="num"><?= d.total ?></td></tr>
+        <? if (d.wht) { ?>
+        <tr><td class="small">หัก ณ ที่จ่าย <?= d.whtPct ?>%</td><td class="num small">-<?= d.wht ?></td></tr>
+        <tr><td><b><?= d.isReceipt ? 'รับชำระสุทธิ' : 'ยอดโอนสุทธิ' ?></b></td><td class="num"><b><?= d.net ?></b></td></tr>
+        <? } ?>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<? if (!d.isReceipt) { ?>
+<!-- Payment -->
+<table class="pay" style="margin-top:18px">
+  <tr>
+    <td style="width:30%;text-align:center;padding:12px">
+      <img src="<?!= d.qr ?>" width="170" height="170"><br>
+      <span class="small" style="color:<?= d.T.NAVY ?>"><b>สแกนจ่าย PromptPay</b><br>ยอด <?= d.net ?> บาท</span>
+    </td>
+    <td style="padding:14px 10px">
+      <div style="font-weight:bold;color:<?= d.T.NAVY ?>;font-size:12pt">วิธีชำระเงิน</div>
+      <div>1) สแกน QR ด้วยแอปธนาคาร — ยอดเงินถูกกรอกให้อัตโนมัติ</div>
+      <div>2) หรือโอนเข้า <?= d.P.BANK_NAME ?> เลขที่ <b><?= d.P.BANK_ACCOUNT_NO ?></b></div>
+      <div style="margin-left:14px">ชื่อบัญชี <?= d.P.ACCOUNT_NAME ?></div>
+      <div>3) แนบสลิปผ่าน QR ด้านขวา หรือลิงก์ในอีเมล</div>
+      <div class="small muted" style="margin-top:6px">ใบเสร็จรับเงิน/ใบกำกับภาษีจะส่งทางอีเมลหลังตรวจสอบยอด</div>
+    </td>
+    <? if (d.slipQr) { ?>
+    <td style="width:22%;text-align:center;padding:12px">
+      <img src="<?!= d.slipQr ?>" width="120" height="120"><br>
+      <span class="small" style="color:<?= d.T.ACCENT ?>"><b>แนบสลิปที่นี่</b></span>
+    </td>
+    <? } ?>
+  </tr>
+</table>
+<? } ?>
+
+<? if (d.isReceipt) { ?>
+<table class="sign" style="margin-top:10px">
+  <tr>
+    <td style="width:50%"></td>
+    <td>
+      <div class="line"></div>
+      <?= d.S.AUTHORIZED_SIGNER ?><br><span class="muted">ผู้รับเงิน / ผู้มีอำนาจลงนาม</span>
+    </td>
+  </tr>
+</table>
+<? } ?>
+
+<div class="small muted" style="margin-top:18px;border-top:1px solid <?= d.T.BORDER ?>;padding-top:6px">
+  <?= d.E.ORGANIZER ?> · สอบถาม <?= d.E.CONTACT_PHONE ?> · LINE <?= d.E.CONTACT_LINE ?> · <?= d.S.EMAIL ?>
+</div>
+</body>
+</html>

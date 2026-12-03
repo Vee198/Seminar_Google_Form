@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:<?= v.T.NAVY ?>; --primary:<?= v.T.PRIMARY ?>; --sky:<?= v.T.SKY ?>; --light:<?= v.T.LIGHT ?>;
+    --bg:<?= v.T.BG ?>; --accent:<?= v.T.ACCENT ?>; --gold:<?= v.T.GOLD ?>; --text:<?= v.T.TEXT ?>;
+    --muted:<?= v.T.MUTED ?>; --border:<?= v.T.BORDER ?>; --ok:<?= v.T.SUCCESS ?>;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Sarabun',system-ui,sans-serif;color:var(--text);
+       background:linear-gradient(180deg,#DCE9FA 0%,var(--bg) 260px);min-height:100vh}
+  h1,h2,h3,.prompt{font-family:'Prompt',sans-serif}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+  .brand{font-size:13px;color:var(--navy);display:flex;gap:8px;align-items:center;opacity:.85}
+  .brand i{width:22px;height:22px;border-radius:6px;background:var(--navy);display:inline-block}
+  .hero{background:var(--navy);color:#fff;border-radius:20px;padding:22px 22px 20px;margin-top:12px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+              background:radial-gradient(circle,rgba(74,144,226,.55),transparent 70%)}
+  .tag{display:inline-block;background:#fff;color:var(--navy);font-family:'Prompt';font-weight:600;
+       padding:4px 12px;border-radius:999px;font-size:13px}
+  .hero h1{font-size:21px;line-height:1.35;margin:10px 0 4px}
+  .hero p{margin:0;color:#C9DBF5;font-size:14px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;margin-top:16px;
+        box-shadow:0 6px 24px rgba(11,46,107,.07)}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
+  .row span:first-child{color:var(--muted)}
+  .amount{font-family:'Prompt';font-size:34px;font-weight:700;color:var(--navy);text-align:center;margin:6px 0 0}
+  .amount small{font-size:16px;font-weight:500}
+  .due{text-align:center;color:var(--accent);font-size:14px;font-weight:600}
+  .qr{display:block;margin:14px auto 6px;width:220px;max-width:70vw;border-radius:12px;border:6px solid var(--light)}
+  .center{text-align:center}
+  .muted{color:var(--muted);font-size:14px}
+  .bank{background:var(--light);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px}
+  .copy{border:0;background:var(--primary);color:#fff;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;margin-left:6px}
+  .steps{display:flex;gap:6px;margin:4px 0 14px}
+  .steps div{flex:1;text-align:center;font-size:12px;color:var(--muted)}
+  .steps b{display:block;width:28px;height:28px;line-height:28px;margin:0 auto 4px;border-radius:50%;background:#C9D6EA;color:#fff}
+  .steps .done b{background:var(--ok)} .steps .now b{background:var(--primary)} .steps .now{color:var(--primary);font-weight:600}
+  .drop{border:2px dashed var(--sky);background:#F7FAFF;border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer;transition:.2s}
+  .drop.hover{background:var(--light);border-color:var(--primary)}
+  .drop .icon{font-size:34px}
+  .drop strong{font-family:'Prompt';color:var(--navy);display:block;margin-top:6px}
+  .files{margin-top:12px;display:grid;gap:8px}
+  .file{display:flex;align-items:center;gap:10px;background:var(--light);border-radius:12px;padding:8px}
+  .file img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#fff}
+  .file .pdf{width:48px;height:48px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+  .file .nm{flex:1;font-size:13px;word-break:break-all}
+  .file button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer}
+  .btn{display:block;width:100%;border:0;border-radius:999px;padding:15px;margin-top:16px;font-family:'Prompt';
+       font-size:17px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--accent),#F06A2E);cursor:pointer;
+       box-shadow:0 6px 18px rgba(232,70,30,.3)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+  .msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}
+  .msg.err{display:block;background:#FDECEA;color:#9B1C1C}
+  .state{text-align:center;padding:10px 0}
+  .state .big{font-size:54px}
+  .state h2{color:var(--navy);margin:6px 0}
+  .badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px}
+  .b-ok{background:#DDF5E8;color:#11633C} .b-wait{background:#FFE3D9;color:#B23A12}
+  .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:22px}
+  .bar{height:6px;background:var(--light);border-radius:6px;overflow:hidden;margin-top:12px;display:none}
+  .bar i{display:block;height:100%;width:30%;background:var(--primary);animation:load 1.1s infinite ease-in-out}
+  @keyframes load{0%{margin-left:-30%}100%{margin-left:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><i></i><?= v.E.ORGANIZER ?></div>
+
+  <div class="hero">
+    <span class="tag">ชำระเงิน & แนบสลิป</span>
+    <h1><?= v.E.TITLE ?></h1>
+    <p>🗓 <?= v.E.DATE_TEXT ?> · 📍 <?= v.E.VENUE ?></p>
+  </div>
+
+<? if (!v.ok) { ?>
+  <div class="card state">
+    <div class="big">🔗</div>
+    <h2>ลิงก์ไม่ถูกต้องหรือหมดอายุ</h2>
+    <p class="muted">กรุณาใช้ลิงก์จากอีเมลใบแจ้งหนี้ หรือติดต่อทีมงาน <?= v.E.CONTACT_PHONE ?> · LINE <?= v.E.CONTACT_LINE ?></p>
+  </div>
+
+<? } else if (v.cancelled) { ?>
+  <div class="card state">
+    <div class="big">⛔</div>
+    <h2>การสมัครนี้ถูกยกเลิกแล้ว</h2>
+    <p class="muted">เลขที่สมัคร <?= v.regNo ?> — หากมีข้อสงสัยกรุณาติดต่อทีมงาน</p>
+  </div>
+
+<? } else if (v.paid) { ?>
+  <div class="card state">
+    <div class="big">✅</div>
+    <h2>ชำระเงินเรียบร้อยแล้ว</h2>
+    <span class="badge b-ok">ที่นั่งได้รับการยืนยัน</span>
+    <p class="muted">ใบเสร็จรับเงิน/ใบกำกับภาษีถูกส่งไปที่อีเมลของท่านแล้ว<br>เลขที่สมัคร <b><?= v.regNo ?></b></p>
+  </div>
+
+<? } else { ?>
+  <div class="card">
+    <div class="steps">
+      <div class="done"><b>✓</b>ลงทะเบียน</div>
+      <div class="now"><b>2</b>ชำระเงิน</div>
+      <div class="now"><b>3</b>แนบสลิป</div>
+      <div><b>4</b>รับใบเสร็จ</div>
+    </div>
+    <div class="row"><span>ผู้สมัคร</span><b><?= v.name ?></b></div>
+    <div class="row"><span>เลขที่สมัคร</span><b><?= v.regNo ?></b></div>
+    <div class="row"><span>ใบแจ้งหนี้</span><b><?= v.invNo ?></b></div>
+    <p class="amount"><?= v.amount ?> <small>บาท</small></p>
+    <? if (v.due) { ?><p class="due">กรุณาชำระภายใน <?= v.due ?></p><? } ?>
+    <? if (v.qr) { ?>
+      <img class="qr" src="<?!= v.qr ?>" alt="PromptPay QR">
+      <p class="center muted">สแกนด้วยแอปธนาคาร — ยอดเงินถูกกรอกให้อัตโนมัติ<br>
+      <small>บนมือถือ: กดค้างที่ QR เพื่อบันทึกรูป แล้วเปิดในแอปธนาคาร</small></p>
+    <? } ?>
+    <div class="bank">
+      หรือโอนเข้า <b><?= v.P.BANK_NAME ?></b><br>
+      เลขที่บัญชี <b id="acc"><?= v.P.BANK_ACCOUNT_NO ?></b>
+      <button class="copy" onclick="copyAcc(event)">คัดลอก</button><br>
+      ชื่อบัญชี <?= v.P.ACCOUNT_NAME ?>
+    </div>
+  </div>
+
+  <div class="card" id="uploadCard">
+    <h3 style="margin:0 0 4px;color:var(--navy)">แนบหลักฐานการโอน</h3>
+    <? if (v.uploaded) { ?>
+      <p><span class="badge b-wait">ได้รับสลิปแล้ว <?= v.uploadedAt ?> · รอตรวจสอบ</span></p>
+      <p class="muted">แนบเพิ่มได้หากต้องการแก้ไข</p>
+    <? } else { ?>
+      <p class="muted">รองรับ JPG, PNG, PDF ไม่เกิน 5 MB<? if (v.wht) { ?> · แนบหนังสือรับรองการหักภาษี ณ ที่จ่าย (50 ทวิ) ด้วย<? } ?></p>
+    <? } ?>
+
+    <label class="drop" id="drop">
+      <div class="icon">📎</div>
+      <strong>แตะเพื่อเลือกไฟล์ หรือ ลากไฟล์มาวาง</strong>
+      <span class="muted">สูงสุด 3 ไฟล์</span>
+      <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+    </label>
+    <div class="files" id="files"></div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="msg" id="msg"></div>
+    <button class="btn" id="send" disabled onclick="send()">ส่งสลิป</button>
+  </div>
+
+  <div class="card state" id="done" style="display:none">
+    <div class="big">🎉</div>
+    <h2>ส่งสลิปเรียบร้อย</h2>
+    <span class="badge b-wait">รอทีมงานตรวจสอบ</span>
+    <p class="muted">เมื่อยืนยันยอดแล้ว ระบบจะส่ง <b>ใบเสร็จรับเงิน/ใบกำกับภาษี</b> ไปที่อีเมลของท่าน<br><span id="doneAt"></span></p>
+  </div>
+<? } ?>
+
+  <div class="foot">สอบถาม <?= v.E.CONTACT_PHONE ?> · LINE <?= v.E.CONTACT_LINE ?></div>
+</div>
+
+<script>
+  var TOKEN = <?= v.token ?>;
+  var MAX = 5 * 1024 * 1024, picked = [];
+  var input = document.getElementById('file');
+  var drop = document.getElementById('drop');
+
+  if (input) {
+    input.addEventListener('change', function () { addFiles(input.files); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('hover'); });
+    });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('hover'); });
+    });
+    drop.addEventListener('drop', function (e) { addFiles(e.dataTransfer.files); });
+  }
+
+  function addFiles(list) {
+    hideMsg();
+    Array.prototype.forEach.call(list, function (f) {
+      if (picked.length >= 3) return showMsg('แนบได้สูงสุด 3 ไฟล์');
+      if (!/^image\/|application\/pdf/.test(f.type)) return showMsg('ไฟล์ ' + f.name + ' ไม่ใช่รูปภาพหรือ PDF');
+      picked.push(f);
+    });
+    render();
+  }
+
+  function render() {
+    var box = document.getElementById('files');
+    box.innerHTML = '';
+    picked.forEach(function (f, i) {
+      var el = document.createElement('div'); el.className = 'file';
+      var thumb;
+      if (f.type.indexOf('image/') === 0) { thumb = document.createElement('img'); thumb.src = URL.createObjectURL(f); }
+      else { thumb = document.createElement('div'); thumb.className = 'pdf'; thumb.textContent = 'PDF'; }
+      var nm = document.createElement('div'); nm.className = 'nm';
+      nm.textContent = f.name + ' · ' + (f.size / 1024 / 1024).toFixed(2) + ' MB';
+      var rm = document.createElement('button'); rm.textContent = '✕'; rm.setAttribute('aria-label', 'ลบไฟล์');
+      rm.onclick = function () { picked.splice(i, 1); render(); };
+      el.appendChild(thumb); el.appendChild(nm); el.appendChild(rm); box.appendChild(el);
+    });
+    document.getElementById('send').disabled = picked.length === 0;
+  }
+
+  // ย่อรูปใหญ่ให้เล็กลงก่อนอัปโหลด (สลิปยังอ่านได้ชัด)
+  function prepare(f) {
+    return new Promise(function (resolve, reject) {
+      var canShrink = /^image\/(jpeg|png|webp)$/.test(f.type) && f.size > 1.2 * 1024 * 1024;
+      var reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function () {
+        if (!canShrink) {
+          if (f.size > MAX) return reject(new Error('ไฟล์ ' + f.name + ' ใหญ่เกิน 5 MB'));
+          return resolve({ b64: reader.result.split(',')[1], type: f.type, name: f.name });
+        }
+        var img = new Image();
+        img.onload = function () {
+          var s = Math.min(1, 1800 / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve({ b64: c.toDataURL('image/jpeg', 0.85).split(',')[1], type: 'image/jpeg',
+                    name: f.name.replace(/\.\w+$/, '') + '.jpg' });
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  function upload(p) {
+    return new Promise(function (resolve, reject) {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)
+        .uploadSlip(TOKEN, p.b64, p.type, p.name);
+    });
+  }
+
+  function send() {
+    var btn = document.getElementById('send');
+    btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+    document.getElementById('bar').style.display = 'block';
+    hideMsg();
+    var chain = Promise.resolve(), last;
+    picked.forEach(function (f) {
+      chain = chain.then(function () { return prepare(f); }).then(upload).then(function (r) { last = r; });
+    });
+    chain.then(function () {
+      document.getElementById('uploadCard').style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+      document.getElementById('doneAt').textContent = last && last.at ? 'ส่งเมื่อ ' + last.at : '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(function (err) {
+      showMsg((err && err.message) || 'ส่งไม่สำเร็จ กรุณาลองใหม่');
+      btn.disabled = false; btn.textContent = 'ส่งสลิป';
+    }).then(function () { document.getElementById('bar').style.display = 'none'; });
+  }
+
+  function copyAcc(ev) {
+    var t = document.getElementById('acc').textContent.replace(/[^0-9]/g, '');
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    var b = ev.target; b.textContent = 'คัดลอกแล้ว ✓'; setTimeout(function () { b.textContent = 'คัดลอก'; }, 1500);
+  }
+  function showMsg(t) { var m = document.getElementById('msg'); m.textContent = t; m.className = 'msg err'; }
+  function hideMsg() { var m = document.getElementById('msg'); if (m) m.className = 'msg'; }
+</script>
+</body>
+</html>
